@@ -1,4 +1,4 @@
-<img src="https://readme-typing-svg.herokuapp.com?font=Anaheim&size=32&duration=3000&pause=1000&color=0081FB&width=1000&lines=Bankara;Financial Auditing+and+Capital+Allocation+System" alt="Typing SVG" />
+<img src="https://readme-typing-svg.herokuapp.com?font=Anaheim&size=32&duration=3000&pause=1000&color=0081FB&width=1000&lines=Bankara;Financial+Auditing+and+Capital+Allocation+System" alt="Typing SVG" />
 
 Bankara is a financial information system used for managing **personal capital allocation financial records, reviewing cash transactions, and reconciling balances**. With structured financial records for income, expenses, recurring obligations, accounts, and monthly balances to maintain traceable financial records.
 
