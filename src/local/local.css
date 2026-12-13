@@ -1,0 +1,9 @@
+.local-shell{min-height:100vh;background:#f4f4f4;color:#161616}
+.local-header{display:flex;align-items:center;gap:1rem;padding:1rem 1.5rem;background:#fff;border-bottom:1px solid #c6c6c6}
+.local-header span,.local-caption{color:#525252;font-size:.875rem}
+.local-nav{display:flex;gap:.25rem;padding:.5rem 1.5rem;background:#fff;border-bottom:1px solid #c6c6c6;flex-wrap:wrap}
+.local-main{display:grid;gap:1rem;padding:1.5rem;max-width:1400px;margin:auto}
+.local-main .cds--tile{background:#fff;min-width:0;display:grid;gap:1rem}
+.local-main form{max-width:640px}
+.local-table{overflow-x:auto}
+.local-main h2{font-size:1.5rem;font-weight:600}

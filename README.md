@@ -1,72 +1,40 @@
-<img src="https://readme-typing-svg.herokuapp.com?font=Anaheim&size=32&duration=3000&pause=1000&color=0081FB&width=1000&lines=Bankara;API+Endpoint+Tester" alt="Typing SVG" />
+# BANKARA
+## Personal Financial Auditing, Management and Capital Allocation System
 
-**Bankara** is a project designed to explore backend engineering, web security, databases, networking, and software architecture. 
+A locally operated, single-user financial information system. The operating cycle is Record → Classify → Reconcile → Analyze → Allocate → Monitor → Audit → Report.
 
-The name comes from the Japanese concept of Bankara - a spirit associated with ruggedness, independence, and a willingness to take a different path from prevailing trends.
+### Active development: financial foundation (stage 1)
+React/TypeScript/Vite with IBM Carbon, TanStack Query and Table; separate Node.js/TypeScript/Fastify API using Zod, SQLite and Drizzle. Recharts and ExcelJS are available for later reporting and spreadsheet phases. Existing React wallet pages, C++ Drogon source, PostgreSQL schema and Docker stack are preserved, not deleted. The default local UI does not call wallet login, demo minting or P2P endpoints.
 
-For this project, that idea translates into choosing to learn beneath the abstraction layer rather than relying entirely on managed platforms and generated solutions.
+### Windows setup
+- Node.js 22.12+ (22 or 24 LTS recommended) and pnpm 10+.
+- First setup: run `install-run.bat` (installs dependencies, checks backend types and runs tests, then starts dev servers). Native better-sqlite3 may require Windows C++ build tools if a compatible prebuilt binary is unavailable.
+- Development: `run.bat`, open http://127.0.0.1:3000.
+- Local built UI: `build-prod.bat`, open http://127.0.0.1:5151.
+- Stop the process with Ctrl+C. No Docker or PostgreSQL needed for the default mode.
+- The existing pnpm lockfile predates these dependency changes. The first successful install updates it; review and commit the resulting lockfile before using frozen installs.
+- `pnpm test`, `pnpm run build:backend`, `pnpm lint`, `pnpm format` cover the new code.
 
-This is a small-scale project built to better understand how modern financial software operates at a lower level. It prioritizes learning, experimentation, and technical understanding over speed of deployment.
+### Local financial records
+Create an account with a known opening balance, then record completed income, expense or same-currency internal transfer movements. All amounts are stored as integer minor units; computed totals use bigint and API aggregate amounts are decimal strings. PHP, USD, EUR and JPY are the initial supported currencies; no silent conversion or combined currency totals. Amounts are capped per record at 10^12 minor units. Recorded balances may be negative and are not externally verified. Internal transfers change account balances without changing total income/expenses. No real funds are moved.
 
-## Project Overview
+SQLite file: `nodejs/data/bankara.sqlite`. Schema migration 001 is applied at first startup and tracked by SQLite user_version. Accounts/journal creation and their structured audit events are atomic. Existing PostgreSQL data is not imported; it remains untouched. Corrections, editing, cancellation, reconciliation and audit review UI are not implemented yet. Do not enter production financial data until build, tests, backup restore and local security review pass.
 
-Bankara functions as a prototype digital wallet with the following features:
-- **Digital Wallet Dashboard**: A clean interface displaying current balances and transaction history.
-- **P2P Fund Transfers**: A system for sending and receiving simulated funds between registered users.
-- **Multi-Factor Authentication (MFA)**: Account protection using Time-Based One-Time Passwords (TOTP) via Google Authenticator.
+Run `backup.bat` to create a uniquely named SQLite online backup under `nodejs/backups/`. Keep copies somewhere private; neither the database nor backup files are encrypted by this application. Restore is a manual, untested operation: stop all processes and preserve the current database plus any sidecars before replacing it with a verified backup. Do not copy just a live WAL-mode database file. Data and backup folders are ignored by Git.
 
-## Technologies Used
+### Security and scope
+The new API binds to 127.0.0.1:5151. Host/origin and custom-header checks protect the intended browser flow; no CORS is enabled. Local mode trusts the operating-system user and is not password-protected or suitable for shared machines, remote access or public deployment. Use a private OS account and disk protection. Legacy auth/MFA remains in the legacy code; no claim is made that it protects local mode.
 
-- **Frontend**: React and Vite, styled with the IBM Carbon Design System for a clean, clinical, and functional interface.
-- **Backend**: C++ using the Drogon framework. This was chosen to study performance-oriented web development, memory management, and concurrency.
-- **Database**: PostgreSQL, used to explore data integrity, transaction isolation, and indexing strategies.
-- **Infrastructure**: Docker and Docker Compose for consistent local development environments.
+### Legacy stack
+Run `run-legacy.bat` with Docker Desktop, valid local .env, and a reviewed configuration to opt in to the original backend. `pnpm run legacy:stop:backend` stops the containers. Port 5150 remains assigned to Drogon; the same frontend codebase can use the old routes via Vite's legacy mode. Original README: [legacy wallet](docs/legacy-wallet.md). The PostgreSQL configuration, schema and volume are retained; nothing is migrated or wiped.
 
-## Engineering Concepts Explored
+### Roadmap
+1. Foundation: accounts, journal, currency handling, exact balances, income/expense classification and creation audit records.
+2. Accounting: correction/reversal records, obligations, asset and liability registers.
+3. Auditing: statements, verification, reconciliation, exceptions, audit review.
+4. Capital allocation: versioned policies, explainable surplus, proposals versus recorded execution, adherence.
+5. Reporting: cash flow by period, savings and net worth.
+6. Portfolio register and valuation tracking (no trading).
+7. Validated spreadsheet imports and exports. Optional Google Sheets integration.
 
-Focused heavily on identifying and fixing common web vulnerabilities (OWASP Top 10) to improve the application's resilience:
-
-- **Concurrency Control**: Implemented PostgreSQL Advisory Locks (`pg_advisory_xact_lock`) to prevent Time-of-Check to Time-of-Use (TOCTOU) race conditions that could lead to account overdrafts during simultaneous P2P transfers.
-- **Proxy-Aware Rate Limiting**: Updated rate limiters to respect `X-Forwarded-For` headers, preventing self-inflicted Denial of Service (DoS) when deployed behind a reverse proxy.
-- **Authentication Hygiene**: Enforced password re-authentication for sensitive account actions (e.g., disabling MFA).
-- **Secrets Management**: Removed hardcoded secrets from the codebase and Docker configurations, migrating them to secure `.env` files.
-
-## Setup and Installation
-
-The backend relies on C++ and Drogon, which can take time to compile and configure manually. To simplify this, the application is containerized using Docker.
-
-### Prerequisites
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Required to run the PostgreSQL database and the Drogon C++ server)
-- [Node.js](https://nodejs.org/) (Version 18+)
-- [pnpm](https://pnpm.io/) (Package manager)
-
-### Running the Project (Windows)
-
-The repository includes several batch files to make local setup straightforward. Before starting, ensure Docker Desktop is running.
-
-**1. First-Time Setup**  
-If this is your first time running the project, use the install script. It will install all Node.js dependencies and spin up the Docker containers (Database and Backend).
-```cmd
-install-run.bat
-```
-*Note: The first time you start the Docker containers, it may take several minutes for the Drogon backend to compile from source.*
-
-**2. Standard Development Run**  
-For everyday development, use the run script. It assumes your dependencies are already installed and simply starts the frontend and backend development servers.
-```cmd
-run.bat
-```
-
-**3. Production Build**  
-To compile the React UI for production and serve it directly from the Drogon C++ server (acting as a single monolithic service), use the build script.
-```cmd
-build-prod.bat
-```
-
-## Future Small-Scale Additions
-
-As a hobby learning project, future updates will focus on small, manageable features that provide opportunities to learn new patterns:
-- Exporting transaction history to CSV format.
-- Adding basic spending categorization (e.g., Food, Utilities, Entertainment).
-- Fully containerizing the React frontend to run alongside the backend in a unified Docker network.
-- Implementing Redis for faster session token validation.
+The journal is a simple movement register, not a formal double-entry general ledger. Double-entry can improve balancing and reporting but adds a chart of accounts and posting rules; evaluate that before stage 2. Later stages are not claimed to be implemented. See [financial foundation notes](docs/financial-foundation.md).
