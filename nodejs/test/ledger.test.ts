@@ -6,9 +6,13 @@ describe('financial foundation', () => {
   it('keeps transfers neutral, rejects mixed currencies and writes audit events atomically', async () => {
     const store = openDb(':memory:');
     const app = makeServer(store);
-    const headers = { host: '127.0.0.1:5151', 'x-bankara-local': '1' };
+    const headers = { cookie:'', host: '127.0.0.1:5151', 'x-bankara-local': '1' };
     const post = (url: string, payload: object) => app.inject({ method: 'POST', url, headers, payload });
     try {
+      await post('/api/auth/register',{email:'owner@example.test',password:'Strong!Password1'});
+      const login=await post('/api/auth/login',{email:'owner@example.test',password:'Strong!Password1'});
+      expect(login.statusCode).toBe(200);
+      headers.cookie=String(login.headers['set-cookie']).split(';')[0];
       const account = (name: string, currency: string, openingMinor: number) => post('/api/accounts', { name, kind: 'bank', currency, openingMinor });
       const a = await account('A','PHP',10000), b = await account('B','PHP',0), c = await account('C','USD',500);
       expect([a.statusCode,b.statusCode,c.statusCode]).toEqual([201,201,201]);
