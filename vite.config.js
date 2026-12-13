@@ -1,10 +1,2 @@
-import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
-
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    port: 3000,
-    strictPort: false,
-  },
-});
+// Retained compatibility entry point; vite.config.ts is authoritative.
+export { default } from './vite.config.ts';

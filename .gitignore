@@ -39,3 +39,13 @@ __v0_jsx-dev-runtime.ts
 /drogon/.cproject
 
 /drogon/.project
+
+# Private local financial data and backup files
+/nodejs/data/
+/nodejs/backups/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.db-wal
+*.db-shm

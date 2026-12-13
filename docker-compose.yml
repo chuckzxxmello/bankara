@@ -1,6 +1,8 @@
+# Legacy Drogon/PostgreSQL stack: disabled by default via opt-in profile.
 
 services:
   backend:
+    profiles: [legacy]
     build:
       context: ./drogon
       dockerfile: Dockerfile
@@ -18,6 +20,7 @@ services:
         condition: service_healthy
 
   db:
+    profiles: [legacy]
     image: postgres:15
     environment:
       POSTGRES_USER: postgres

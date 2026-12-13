@@ -1,16 +1,23 @@
 {
-  "name": "bankara-wallet",
-  "version": "0.1.0",
+  "name": "bankara",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "lint": "eslint src",
-    "build:backend": "docker compose build",
-    "start:backend": "docker compose up -d",
-    "stop:backend": "docker compose down",
-    "dev:all": "pnpm run build:backend && pnpm run start:backend && pnpm run dev"
+    "dev": "vite --config vite.config.ts",
+    "build": "vite build --config vite.config.ts",
+    "preview": "vite preview --config vite.config.ts",
+    "dev:all": "concurrently -k -n API,UI \"pnpm --filter @bankara/nodejs dev\" \"pnpm run dev\"",
+    "start:backend": "pnpm --filter @bankara/nodejs start",
+    "build:backend": "pnpm --filter @bankara/nodejs typecheck",
+    "test": "pnpm --filter @bankara/nodejs test",
+    "backup": "pnpm --filter @bankara/nodejs backup",
+    "lint": "eslint src/local nodejs/src nodejs/test",
+    "format": "prettier --write src/local nodejs/src nodejs/test",
+    "legacy:build:backend": "docker compose --profile legacy build",
+    "legacy:start:backend": "docker compose --profile legacy up -d",
+    "legacy:stop:backend": "docker compose --profile legacy down",
+    "legacy:dev": "vite --config vite.config.ts --mode legacy",
+    "legacy:build": "vite build --config vite.config.ts --mode legacy"
   },
   "dependencies": {
     "@carbon/icons-react": "^11.82.0",
@@ -19,13 +26,24 @@
     "qrcode.react": "^4.2.0",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
-    "react-router-dom": "^6.22.0"
+    "react-router-dom": "^6.22.0",
+    "@tanstack/react-query": "^5.90.0",
+    "@tanstack/react-table": "^8.21.3",
+    "recharts": "^2.15.4"
   },
   "devDependencies": {
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
     "@vitejs/plugin-react": "^4.2.0",
-    "concurrently": "^10.0.3",
-    "vite": "^5.0.0"
+    "concurrently": "^9.2.1",
+    "vite": "^5.0.0",
+    "typescript": "^5.9.3",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.46.0",
+    "prettier": "^3.6.2"
+  },
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=10"
   }
 }
