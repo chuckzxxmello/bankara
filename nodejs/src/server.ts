@@ -25,7 +25,7 @@ export function makeServer(store: Store, serveUi = false) {
   });
   app.setErrorHandler((error, _req, reply) => {
     if (error instanceof ZodError || error instanceof LedgerError) return reply.code(400).send({ error: error.message });
-    if (error.statusCode && error.statusCode < 500) return reply.code(error.statusCode).send({ error: 'Invalid request' });
+    if (error instanceof Error && 'statusCode' in error && typeof error.statusCode === 'number' && error.statusCode >= 400 && error.statusCode < 500) return reply.code(error.statusCode).send({ error: 'Invalid request' });
     return reply.code(500).send({ error: 'Financial operation failed; no success was recorded' });
   });
   app.get('/api/health', () => ({ status: 'ok', backend: 'nodejs' }));

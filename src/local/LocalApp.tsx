@@ -17,7 +17,7 @@ function CurrencySelect({ id, value, onChange }: {id:string; value:Currency; onC
   </Select>;
 }
 function ErrorNotice({error}:{error:unknown}) {
-  return error ? <InlineNotification kind="error" title="Unable to complete request" subtitle={error instanceof Error?error.message:'Unknown error'} hideCloseButton /> : null;
+  return error ? <InlineNotification kind="error" title="Unable to complete request" subtitle={error instanceof Error?error.message:typeof error==='string'?error:'Unknown error'} hideCloseButton /> : null;
 }
 function Accounts({ accounts }: {accounts:Account[]}) {
   const qc=useQueryClient();

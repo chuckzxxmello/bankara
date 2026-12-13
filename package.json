@@ -17,7 +17,8 @@
     "legacy:start:backend": "docker compose --profile legacy up -d",
     "legacy:stop:backend": "docker compose --profile legacy down",
     "legacy:dev": "vite --config vite.config.ts --mode legacy",
-    "legacy:build": "vite build --config vite.config.ts --mode legacy"
+    "legacy:build": "vite build --config vite.config.ts --mode legacy",
+    "typecheck:local": "tsc --noEmit -p tsconfig.local.json"
   },
   "dependencies": {
     "@carbon/icons-react": "^11.82.0",

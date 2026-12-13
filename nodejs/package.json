@@ -5,7 +5,7 @@
   "version": "0.2.0",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "start": "tsx src/index.ts",
+    "start": "tsx src/index.ts --serve-ui",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "backup": "tsx src/backup.ts"

@@ -7,6 +7,7 @@ node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a
 echo Installing Bankara dependencies (first setup requires internet)...
 call pnpm install --no-frozen-lockfile || exit /b 1
 call pnpm run build:backend || exit /b 1
+call pnpm run typecheck:local || exit /b 1
 call pnpm test || exit /b 1
 call run.bat
 exit /b %errorlevel%
