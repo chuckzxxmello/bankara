@@ -6,7 +6,7 @@
     "dev": "vite --config vite.config.ts",
     "build": "vite build --config vite.config.ts",
     "preview": "vite preview --config vite.config.ts",
-    "dev:all": "concurrently -k -n API,UI \"pnpm --filter @bankara/nodejs dev\" \"pnpm run dev\"",
+    "dev:all": "node scripts/dev-local.cjs",
     "start:backend": "pnpm --filter @bankara/nodejs start",
     "build:backend": "pnpm --filter @bankara/nodejs typecheck",
     "test": "pnpm --filter @bankara/nodejs test",
@@ -18,7 +18,8 @@
     "legacy:stop:backend": "docker compose --profile legacy down",
     "legacy:dev": "vite --config vite.config.ts --mode legacy",
     "legacy:build": "vite build --config vite.config.ts --mode legacy",
-    "typecheck:local": "tsc --noEmit -p tsconfig.local.json"
+    "typecheck:local": "tsc --noEmit -p tsconfig.local.json",
+    "test:data": "node scripts/test-data.cjs"
   },
   "dependencies": {
     "@carbon/icons-react": "^11.82.0",

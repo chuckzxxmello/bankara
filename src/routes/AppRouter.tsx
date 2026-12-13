@@ -1,8 +1,7 @@
 import { LocalApp } from '../local/LocalApp';
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
-import { Layout } from '../components/layout/Layout';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
-import { Home } from '../pages/Home';
+import { SpreadsheetSync } from '../pages/SpreadsheetSync';
 import { Welcome } from '../pages/Welcome';
 import { Dashboard } from '../pages/Dashboard';
 import { Transactions } from '../pages/Transactions';
@@ -22,17 +21,19 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return isAuthenticated ? <>{children}</> : <Navigate to="/login" />;
 }
 
-function FinancialRoute() {
+function FinancialRoute({ page }: { page: 'accounts' | 'journal' }) {
   const { is_owner } = useAuth();
-  return import.meta.env.MODE !== 'legacy' && is_owner ? <LocalApp /> : <Navigate to="/dashboard" replace />;
+  return import.meta.env.MODE !== 'legacy' && is_owner ? <LocalApp key={page} initialPage={page} /> : <Navigate to="/dashboard" replace />;
 }
 
-function LayoutWrapper() {
-  return (
-    <Layout>
-      <Outlet />
-    </Layout>
-  );
+function LandingRedirect() {
+  const { isAuthenticated, isLoading } = useAuth();
+  if (isLoading) return <div>Loading...</div>;
+  return <Navigate to={isAuthenticated?'/dashboard':'/login'} replace />;
+}
+function SpreadsheetRoute() {
+  const {is_owner}=useAuth();
+  return import.meta.env.MODE !== 'legacy' && is_owner ? <SpreadsheetSync/> : <Navigate to="/dashboard" replace/>;
 }
 
 function DashboardLayoutWrapper() {
@@ -49,9 +50,7 @@ export function AppRouter() {
       <BrowserRouter>
         <Routes>
           {/* Routes WITH the main layout (header, footer, etc.) */}
-          <Route element={<LayoutWrapper />}>
-            <Route path="/" element={<Home />} />
-          </Route>
+          <Route path="/" element={<LandingRedirect />} />
 
           {/* Routes WITHOUT the main layout (fullscreen components) */}
           <Route path="/login" element={<Welcome />} />
@@ -62,9 +61,10 @@ export function AppRouter() {
           {/* Protected Dashboard Routes */}
           <Route element={<DashboardLayoutWrapper />}>
             <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/transactions" element={<Transactions />} />
+            <Route path="/transactions" element={import.meta.env.MODE === 'legacy' ? <Transactions /> : <FinancialRoute page="journal" />} />
             <Route path="/settings" element={<Settings />} />
-            <Route path="/financial" element={<FinancialRoute />} />
+            <Route path="/financial" element={<FinancialRoute page="accounts" />} />
+            <Route path="/spreadsheets" element={<SpreadsheetRoute />} />
           </Route>
         </Routes>
       </BrowserRouter>

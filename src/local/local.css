@@ -7,3 +7,15 @@
 .local-main form{max-width:640px}
 .local-table{overflow-x:auto}
 .local-main h2{font-size:1.5rem;font-weight:600}
+
+.dashboard-container .local-shell{min-height:0;background:transparent}
+.dashboard-container .local-main{padding:1rem 0 0}
+
+/* Bankara register pagination v2 */
+.register-pagination{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem;border-top:1px solid #e0e0e0;padding:1rem 0 .25rem;margin-top:.5rem}
+.register-page-size{display:flex;align-items:flex-end;gap:1rem;flex-wrap:wrap}
+.register-page-size .cds--form-item{flex:0 0 7rem}
+.register-page-size span{font-size:.875rem;color:#525252;padding-bottom:.65rem}
+.register-page-buttons{display:flex;align-items:center;gap:.25rem}
+.register-page-buttons .cds--btn{min-width:2.5rem;justify-content:center;padding:.35rem .6rem}
+.register-page-number{display:grid;place-items:center;min-width:2.5rem;height:2rem;border:1px solid #0f62fe;color:#0f62fe;font-weight:600;font-variant-numeric:tabular-nums}

@@ -54,3 +54,49 @@
     padding-left: 0; /* SideNav acts as overlay on smaller screens */
   }
 }
+
+
+/* Local workspace alignment: fixed navigation, scrollable page, consistent gutters. */
+.dashboard-container{min-width:0;min-height:100vh;overflow:visible}
+.dashboard-container>.cds--header{position:fixed!important;top:0!important;right:0;left:0;width:100%;height:3rem;z-index:8000}
+.dashboard-container .cds--side-nav{position:fixed!important;top:3rem!important;bottom:0;height:calc(100vh - 3rem);overflow-y:auto}
+.dashboard-container>.dashboard-content{min-width:0;min-height:100vh;width:100%;padding:4.5rem 1.5rem 2rem;box-sizing:border-box}
+.dashboard-container>.dashboard-content.content-expanded{padding-left:calc(16rem + 1.5rem)}
+@media(max-width:1056px){.dashboard-container>.dashboard-content.content-expanded{padding-left:1.5rem}}
+@media(max-width:600px){.dashboard-container>.dashboard-content,.dashboard-container>.dashboard-content.content-expanded{padding:4rem 1rem 1.5rem}}
+
+/* Consistent Bankara section identifiers across protected pages. */
+.dashboard-container :is(.fd-eyebrow,.local-main>.local-caption,.settings-eyebrow){font-size:.875rem;font-weight:600;letter-spacing:.09em;line-height:1.4;color:#0062ff!important}
+
+/* bankara-settings-organization-v1: begin */
+/* Keep Settings navigation anchored while its content scrolls independently. */
+.dashboard-container:has(> .dashboard-content .bankara-settings) {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.dashboard-container:has(> .dashboard-content .bankara-settings) > .cds--header {
+  position: fixed !important;
+  inset: 0 0 auto 0 !important;
+  margin: 0 !important;
+  height: 3rem;
+  z-index: 8000;
+}
+.dashboard-container:has(> .dashboard-content .bankara-settings) .cds--side-nav {
+  position: fixed !important;
+  top: 3rem !important;
+  bottom: 0;
+  height: calc(100vh - 3rem);
+  height: calc(100dvh - 3rem);
+  overflow-y: auto;
+}
+.dashboard-container:has(> .dashboard-content .bankara-settings) > .dashboard-content {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: 4.5rem !important;
+  box-sizing: border-box;
+}
+/* bankara-settings-organization-v1: end */

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const currency = z.enum(['PHP', 'USD', 'EUR', 'JPY']);
+export const currency = z.enum(['PHP','USD','GBP','CHF','EUR','JPY']);
 const signedMinor = z.number().int().min(-1e12).max(1e12);
 const id = z.string().uuid();
 export const accountInput = z.object({

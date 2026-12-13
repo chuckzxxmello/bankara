@@ -145,3 +145,128 @@ Created branch `bankara/local-financial-foundation` from migration commit `59237
 - Full reconciliation, corrections, obligations, assets/liabilities, versioned allocation, reporting, portfolio and spreadsheet workflows are still planned; Recharts and ExcelJS are dependencies only.
 - Draft merge request !1 holds changes on bankara/local-financial-foundation. Main is not modified by the implementation or documentation commits.
 - Future entries should use the actual commit date, include commit ID, all affected files, relevant API/schema/UI changes, testing outcome, decisions and remaining issues. Do not mark planned work as complete.
+
+
+## Sunday, December 13, 2026
+
+### Local dashboard, allocation preview and Settings layout
+
+- Preserved the existing Carbon React router, original login, registration, verification, password recovery, QR-code TOTP enrollment, MFA and settings actions; no changes to authentication or identity schema.
+- Moved the existing Dashboard implementation into LegacyWalletDashboard.tsx and made Dashboard.tsx select it only in legacy mode. Default mode uses FinancialDashboard.tsx.
+- Added recorded-balance, received-income, paid-expense and net-cash-flow summaries by currency; added refresh, empty/error/loading states and link to financial records.
+- Added configurable allocation categories, percentage inputs (basis points), 100% total validation, add/remove controls, period dates, manually entered additional deductions, unpaid obligations and reserves, a calculation breakdown, segmented distribution bar and proposed amounts table. No default percentage policy is imposed.
+- Added FinancialDashboard.css for responsive metric tiles, two-column planner, mobile reflow and accessible table/overflow layout.
+- Added allocation.ts and POST /api/allocation/preview, protected by existing owner session. The calculation uses real journal rows for the selected currency/date range, excludes transfers, subtracts additional commitments, floors the allocation base at zero, and uses BigInt largest-remainder allocation. No transactions are written.
+- Added allocation.test.ts covering exact splits and rounding, invalid percentages, date/currency filters, transfer exclusion, commitments, negative surplus and unchanged journal records. Tests are authored, not yet executed on Windows.
+- Updated DashboardLayout.tsx/CSS: fix top header/sidebar positioning and page gutters; change local title to Financial System and expose Journal rather than simulated transactions. Legacy wallet navigation is retained.
+- Updated AppRouter.tsx: local /transactions opens the owner-protected journal; legacy mode retains the original transaction history.
+- Updated LocalApp.tsx and local.css: initial page selection, route-specific mount, per-mount query cache, integrated workspace spacing.
+- Updated Settings.tsx and added SettingsLayout.css: responsive two-column card grid, full-width danger section, consistent card spacing, fixed navigation alignment; existing settings operations and modals remain intact.
+- Updated README.md with new API, flowchart, behavior and limitations.
+- No database migration, financial data change, dependency addition, Git commit, push or remote action. Allocation policies are drafts only, not persisted; no actual transfers, verified available surplus or investment decisions are claimed.
+- Pending: local dependency/type/build/test run, browser verification and review of calculations against actual records.
+
+
+## Sunday, December 13, 2026
+
+### Local module review and dashboard navigation correction
+
+- Identified duplicate LocalApp tabs on /transactions and /financial. Updated src/routes/AppRouter.tsx to select distinct Accounts and Journal views with the existing protected routing and preserved legacy Transactions.
+- Updated src/local/LocalApp.tsx to remove its nested overview and nav tabs; each view retains original forms and queries. Accounts does not fetch journal unnecessarily. Dashboard remains the only overview.
+- Updated src/components/layout/DashboardLayout.tsx: renamed Financial Records to Accounts, preserved existing Journal, Settings, login and legacy links.
+- Updated src/pages/FinancialDashboard.tsx: Accounts/Journal links, immediate allocation bar, optional illustrative sample loader, edit jump and monthly cash-flow report. Existing draft calculation remains owner-only and unchanged.
+- Added src/pages/FinancialCharts.tsx: live segmented percentage bar, category color legend, clearly labelled sample/unassigned state, editable target shares, Recharts income/expense/net trend, exact tooltips, monthly table, loading/error/no-record states.
+- Updated src/pages/FinancialDashboard.css with chart and legend styling, responsive sizing and scroll target spacing.
+- Added nodejs/src/cashflow.ts: Zod query validation, 12-month query from SQLite journal, selected currency/date bounds, BigInt exact aggregation, explicit empty months, exclusion of internal transfers and opening balances.
+- Updated nodejs/src/server.ts: registered authenticated owner-only cash-flow route.
+- Added nodejs/test/cashflow.test.ts: isolated in-memory test for date/currency bounds, missing months, exact net flow and transfer exclusion.
+- Updated README.md and added docs/module-audit.md with current functional scope, requirement gaps and validation criteria.
+- No changes to auth/MFA implementation, original CSS outside listed files, database schema, real records, Git or GitLab. Tests written; local results require execution. Allocation versioning, saved executions, reconciliation, obligations, assets/liabilities and spreadsheet workflows remain open.
+
+
+## Sunday, December 13, 2026
+
+### Dashboard chart and Settings UI polish (local)
+
+- Modified src/pages/FinancialDashboard.tsx: renamed section identifier to BANKARA / MAIN DASHBOARD; replaced Refresh records text button with Carbon Renew icon (accessible name and tooltip retained); removed the requested repeated draft and commitment notes, shortened summary/preview labels and clarified commitment input labels without changing calculations.
+- Modified src/pages/FinancialCharts.tsx: simplified allocation example and policy labels, removed duplicate explanatory copy, kept example distinctly labelled, kept the full 12-month cash-flow chart visible even for a successful empty report, and removed the monthly table collapse toggle. Added six-row monthly table pagination with first, previous, numbered current page, next and last controls, disabled boundaries and reset on reporting currency/date/refresh changes. Exact table and tooltip amounts retained.
+- Modified src/pages/FinancialDashboard.css: increased tile padding, spacing, allocation bar height, legend spacing, chart height and responsive pagination styles; improved small screen layout.
+- Modified src/pages/Settings.tsx and SettingsLayout.css: added BANKARA / ACCOUNT SETTINGS eyebrow and matched heading spacing without changing any settings functionality.
+- Modified src/components/layout/DashboardLayout.css: common section identifier styling for dashboard, accounts, journal and settings.
+- Updated README.md and edit.md. No backend/API/schema changes, package changes, Git operations or real financial data edits. Patch syntax and representative fixture application checked; local type/build/browser verification remains pending.
+
+
+## Sunday, December 13, 2026
+
+### Local currency, spreadsheet and routing revision
+
+- Added nodejs/migrations/003_currency_sync.sql: expanded currency CHECK constraints on accounts/journal via transactional copy and rename; preserved IDs, relationships, amounts, audit and identity records; recreated indexes; added rate cache and per-database spreadsheet identity.
+- Updated nodejs/src/db.ts: pre-v3 persistent SQLite backup via VACUUM INTO, version guard, migration 003 and foreign-key validation.
+- Updated nodejs/src/validation.ts, allocation.ts and cashflow.ts: accept PHP, USD, GBP, CHF, EUR, JPY consistently.
+- Updated src/local/api.ts: six currency codes, symbols and exact BigInt display; kept JPY zero-decimal handling. Updated LocalApp.tsx and FinancialDashboard.tsx currency selectors.
+- Added nodejs/src/currency.ts: Frankfurter v2 reference-rate fetch, response and pair validation, original decimal lexeme parsing, exact rational conversion, target rounding, rate-date cache and offline fallback. Added src/pages/CurrencyConverter.tsx and embedded it in FinancialDashboard.tsx; added responsive converter layout.
+- Added nodejs/src/spreadsheet.ts: ExcelJS snapshot export/read, plain-value rows, strict account/journal validation, database identity/revision conflict guard, preview hash, duplicate detection, no deletion, audited transactional create/correction, workbook size/row cap and local file isolation.
+- Added nodejs/src/google-sheets.ts: optional dedicated spreadsheet API with service-account OAuth, local credential path, RAW writes, formula detection on read, explicit overwrite. No automatic sync or cloud upload.
+- Added nodejs/src/integrations.ts and registered routes in server.ts: four owner-only FX and spreadsheet endpoints; added built-UI route for Sync.
+- Added src/pages/SpreadsheetSync.tsx: export/preview/apply controls, explicit Google consent and replacement confirmation, correction reason and result notifications. Added protected route and sidebar link.
+- Updated AppRouter.tsx: root redirects to login/dashboard instead of the old public API tester homepage; kept unused historical source. Updated Welcome.tsx: removed back-to-home button, retained original auth controls.
+- Added nodejs/test/integrations.test.ts: rounding, cache fallback, six currencies, spreadsheet edit/rollback/staleness/foreign snapshot/deletion/duplicate tests, populated v2 upgrade/backup, Excel file round trip and formula rejection, and unauthenticated endpoint checks.
+- Updated tsconfig.local.json to cover new and existing financial chart pages; full frontend type check and targeted ESLint checks also included in local audit.
+- Updated .gitignore: exclude local editable workbooks, migration backups and common service-account JSON filenames. Keep all credentials outside the repo regardless of filename.
+- Updated README.md and edit.md; local audit mode inventories files, read-only database checks, source indicators, build/typecheck/test/lint outcomes.
+- No GitLab operations; no existing database rows are changed by the installer itself. Migration runs at startup. Real spreadsheet/FX connections, Windows build and browser behavior require local verification. Existing unfinished financial domains remain documented.
+
+
+## Sunday, December 13, 2026
+
+### Local navigation, startup and six-currency sample-data revision
+
+- DashboardLayout.tsx: renamed Spreadsheet Sync to Sync; distinct Carbon Dashboard, Document, DataTable, Renew and Settings icons on the existing routes.
+- SpreadsheetSync.tsx: simplified page heading to BANKARA / SYNC and Sync; retained export, preview, approval and consent.
+- FinancialDashboard.tsx and FinancialCharts.tsx: concise all-time and monthly labels, clearer empty states, sample allocation without misleading 0/100 label, assigned share display, sample-mode indicator, and summary error handling. Existing chart layout, currency controls, percentage validation and pagination retained.
+- FinancialDashboard.css: small sample-mode badge.
+- scripts/dev-local.cjs and package.json: health-gated startup, port collision detection, process cleanup; frontend starts after the Node.js API.
+- scripts/test-data.cjs and package.json: isolated six-currency fixture, nine accounts, 228 journal entries and 237 audit records, monthly activity for all currencies; test-mode credentials stay local; cloud spreadsheet credentials excluded; SQL integrity and real proxy/API checks; test records never written to the main DB.
+- README.md: updated current navigation, startup, sample launch and verification instructions. Audit tool extended to record account/journal audit linkage and currency coverage, invalid dates and actual local build/test statuses. No migrations, Git changes or direct edits to financial records. Full Windows and browser verification remains pending.
+
+
+## Sunday, December 13, 2026
+
+### Capital overview, currency settings and register pagination (local)
+
+- FinancialDashboard.tsx: enlarged dynamic welcome; blue capital card above allocation; saved reporting currency; removed dashboard currency dropdown and sample badge; clarified four KPI labels; separated chart date from allocation period; clears draft inputs when currency changes.
+- FinancialCharts.tsx: removed sample loader and example allocations; retained editable draft percentages and 100% validation, exact tooltips, line chart and monthly pagination; localized today date in chart header.
+- reporting.ts and ReportingCurrency.tsx: per-account browser currency preference, six supported currencies, live local day and date formatting, clear storage error.
+- Settings.tsx and SettingsLayout.css: currency setting after personal information and before security.
+- pagination.tsx, LocalApp.tsx and local.css: shared first/previous/page/next/last controls, 10/25/100 rows, bounded page indices, unchanged full account selection and journal calculations.
+- SpreadsheetSync.tsx: Import or export data heading. FinancialDashboard.css: blue total card and larger welcome styling. tsconfig.local.json includes new source.
+- README.md: documented preference scope, selected-currency totals, date semantics, paging and sample isolation. Audit checks extended; test outcomes are not presumed. No backend auth, database schema, data, dependencies or GitLab changes.
+
+### Sunday, December 13, 2026 — UI and searchable registers
+
+
+## Table search and display refinement (corrected)
+
+- Dashboard: welcome heading spacing; compact Total Capital card without the repeated balance caption or Settings shortcut. Reporting currency remains in Settings.
+- Monetary display: symbols only (PHP ₱, USD $, GBP £, CHF with a space, EUR €, JPY ¥). JPY retains zero decimal places. Currency columns and selectors retain ISO codes. Exact integer ledger arithmetic is unchanged.
+- Accounts and Journal: search all loaded rows by displayed fields before pagination, including account names in journal rows. Rows per page (10/25/100) is above each table on the right; footer retains result count and navigation. Search changes reset to the first page.
+- Monthly cash-flow table: search by month name, YYYY-MM, displayed amounts, currency or record count; chart remains the complete 12-month series. No-match state and counts use the filtered results.
+- Search is local, case-insensitive, matches all whitespace-separated terms, and does not change stored financial records.
+- Sample mode: pnpm run test:data starts an isolated database; normal pnpm run dev:all starts bankara.sqlite. The sample allocation strip has a synthetic target (not a saved financial policy); normal mode starts with an empty draft. The sample launcher verifies the allocation preview if it matches the supported launcher version.
+- Installer uses syntax-tree matching for the cash-flow pagination count, and --diagnose inspects normal and sample SQLite files without changing records.
+
+<!-- bankara-final-ui-spacing-v1 -->
+### Sunday, December 13, 2026 — Authentication and allocation UI polish
+
+- Hid the duplicate allocation editor progress strip below Add category.
+- Removed the authentication card top border and rounded corners.
+- Added 24px of submit-button spacing and responsive card padding.
+- Preserved the logo, authentication handlers, allocation chart, calculations and existing database.
+
+<!-- bankara-settings-organization-v1 -->
+### Sunday, December 13, 2026 — Settings layout organization
+
+- SettingsLayout.css: arranged the four settings cards in a balanced two-column grid with consistent spacing and square corners; currency and security share a row.
+- Kept verification and Danger Zone full-width; handled sessions without a currency preference card; added a narrow-screen single-column layout.
+- DashboardLayout.css: scoped the fixed navigation and independent content scrolling to Settings.
+- Preserved form handlers, profile data, password and MFA flows, reporting preference storage, and SQLite records.

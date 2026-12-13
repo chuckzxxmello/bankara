@@ -198,7 +198,7 @@ export function Welcome() {
             <TextInput
               id="forgot-email-input"
               labelText="Email Address"
-              placeholder="name@example.com"
+              placeholder="Enter your email address"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -218,14 +218,6 @@ export function Welcome() {
   return (
     <div className="welcome-container">
       <div className="welcome-card">
-        <Button
-          kind="ghost"
-          size="sm"
-          onClick={() => navigate('/')}
-          style={{ marginBottom: '1rem', paddingLeft: 0, paddingRight: 0 }}
-        >
-          ← go back to Home
-        </Button>
         <img src="/bankara_logo.png" alt="Bankara Logo" style={{ height: '120px', display: 'block', margin: '0 auto 1rem auto' }} />
         <p className="welcome-subtitle">
           {isLogin ? 'Log in' : 'Create new account'}
@@ -244,7 +236,7 @@ export function Welcome() {
           <TextInput
             id="email-input"
             labelText="Email Address"
-            placeholder="name@example.com"
+            placeholder="Enter your email address"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -261,13 +253,13 @@ export function Welcome() {
             helperText={!isLogin ? "Must be at least 8 chars, 1 uppercase, 1 special char" : undefined}
             className="form-input"
           />
-          <Button 
-            type="submit" 
+          <Button
+            type="submit"
             className="submit-button"
             disabled={lockoutTimeRemaining > 0}
           >
-            {lockoutTimeRemaining > 0 
-              ? `Locked. Try again in ${Math.floor(lockoutTimeRemaining / 60)}:${(lockoutTimeRemaining % 60).toString().padStart(2, '0')}` 
+            {lockoutTimeRemaining > 0
+              ? `Locked. Try again in ${Math.floor(lockoutTimeRemaining / 60)}:${(lockoutTimeRemaining % 60).toString().padStart(2, '0')}`
               : isLogin ? 'Log In' : 'Create Account'}
           </Button>
         </Form>

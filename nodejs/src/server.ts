@@ -7,6 +7,9 @@ import { accountInput, entryInput } from './validation.js';
 import { ledger, LedgerError } from './ledger.js';
 import { identity, IdentityError } from './identity.js';
 import { demoWallet } from './demo-wallet.js';
+import { integrations } from './integrations.js';
+import { allocationInput, previewAllocation } from './allocation.js';
+import { cashFlowInput, monthlyCashFlow } from './cashflow.js';
 import type { Store } from './db.js';
 
 export function makeServer(store: Store, serveUi = false) {
@@ -33,16 +36,19 @@ export function makeServer(store: Store, serveUi = false) {
   });
   const auth=identity(app,store);
   demoWallet(app,store,auth);
+  integrations(app,store,auth);
   app.get('/api/health', () => ({ status: 'ok', backend: 'nodejs' }));
   app.get('/api/accounts', req => { auth.requireUser(req,true); return service.listAccounts(); });
   app.post('/api/accounts', (req, reply) => { auth.requireUser(req,true); return reply.code(201).send(service.createAccount(accountInput.parse(req.body))); });
   app.get('/api/journal', req => { auth.requireUser(req,true); return service.listEntries(); });
   app.post('/api/journal', (req, reply) => { auth.requireUser(req,true); return reply.code(201).send(service.createEntry(entryInput.parse(req.body))); });
   app.get('/api/summary', req => { auth.requireUser(req,true); return service.summary(); });
+  app.post('/api/allocation/preview', req => { auth.requireUser(req,true); return previewAllocation(store,allocationInput.parse(req.body)); });
+  app.get('/api/reports/cash-flow', req => { auth.requireUser(req,true); return monthlyCashFlow(store,cashFlowInput.parse(req.query)); });
   const dist = fileURLToPath(new URL('../../dist', import.meta.url));
   if (serveUi && existsSync(dist)) {
     app.register(fastifyStatic, { root: dist, index: 'index.html' });
-    for (const path of ['/login','/dashboard','/transactions','/settings','/verify-email','/reset-password','/confirm-password-change','/financial']) app.get(path, (_req, reply) => reply.sendFile('index.html'));
+    for (const path of ['/login','/dashboard','/transactions','/settings','/verify-email','/reset-password','/confirm-password-change','/financial','/spreadsheets']) app.get(path, (_req, reply) => reply.sendFile('index.html'));
   }
   app.addHook('onClose', async () => { store.sqlite.close(); });
   return app;

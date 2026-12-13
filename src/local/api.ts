@@ -1,6 +1,7 @@
 import { apiFetch } from '../apiFetch';
-export const currencies = ['PHP','USD','EUR','JPY'] as const;
+export const currencies = ['PHP','USD','GBP','CHF','EUR','JPY'] as const;
 export type Currency = typeof currencies[number];
+export const currencySymbols: Record<Currency,string> = {PHP:'₱',USD:'$',GBP:'£',CHF:'CHF',EUR:'€',JPY:'¥'};
 export type AccountKind = 'bank'|'digital_bank'|'wallet'|'cash'|'savings'|'investment'|'other';
 export type EntryKind = 'income'|'expense'|'transfer';
 export type Account = { id:string; name:string; institution:string; kind:AccountKind; currency:Currency; openingMinor:number; balanceMinor:string };
@@ -36,5 +37,5 @@ export function money(value:string|number, code:Currency):string {
   const scale = decimals(code);
   const abs = amount < 0n ? -amount : amount;
   const factor = 10n ** BigInt(scale);
-  return code + ' ' + (amount < 0n ? '-' : '') + (abs / factor).toLocaleString('en-US') + (scale ? '.' + (abs % factor).toString().padStart(scale,'0') : '');
+  return (amount < 0n ? '-' : '') + currencySymbols[code] + (code === 'CHF' ? ' ' : '') + (abs / factor).toLocaleString('en-US') + (scale ? '.' + (abs % factor).toString().padStart(scale, '0') : '');
 }

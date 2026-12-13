@@ -1,3 +1,5 @@
+import { ReportingCurrency } from './ReportingCurrency';
+import './SettingsLayout.css';
 import { apiFetch } from '../apiFetch';
 import { useState, useEffect } from 'react';
 import { Button, TextInput, PasswordInput, InlineNotification, Modal } from '@carbon/react';
@@ -14,7 +16,7 @@ export function Settings() {
   const [success, setSuccess] = useState('');
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteAccountPassword, setDeleteAccountPassword] = useState('');
-  
+
   const [showDisableMfaModal, setShowDisableMfaModal] = useState(false);
   const [disableMfaPassword, setDisableMfaPassword] = useState('');
   const navigate = useNavigate();
@@ -232,141 +234,147 @@ export function Settings() {
   };
 
   return (
-    <div>
+    <div className="bankara-settings">
+      <p className="settings-eyebrow">BANKARA / ACCOUNT SETTINGS</p>
       <h2 style={{ marginBottom: '2rem', color: '#161616' }}>Account Settings</h2>
-      
+
       {error && <InlineNotification kind="error" title="Error" subtitle={error} onClose={() => setError('')} />}
       {success && <InlineNotification kind="success" title="Success" subtitle={success} onClose={() => setSuccess('')} />}
 
-      {!email_verified && (
-        <div style={{ backgroundColor: '#fff', padding: '2rem', borderRadius: '8px', maxWidth: '600px', marginBottom: '2rem', borderLeft: '4px solid #f1c21b' }}>
-          <h3>Email Verification</h3>
-          <p style={{ marginTop: '1rem', color: '#525252' }}>
-            Your email address is currently unverified. Some features may be restricted. 
-            Please verify your email address to fully secure your account.
-          </p>
-          <Button kind="tertiary" onClick={handleResendVerification} style={{ marginTop: '1.5rem' }}>
-            Resend Verification Email
-          </Button>
-        </div>
-      )}
-
-      <div style={{ backgroundColor: '#fff', padding: '2rem', borderRadius: '8px', maxWidth: '600px', marginBottom: '2rem' }}>
-        <h3>Personal Information</h3>
-        <p style={{ marginTop: '1rem', color: '#525252', marginBottom: '1.5rem' }}>
-          Update your basic profile information.
-        </p>
-        
-        <TextInput
-          id="profile-name"
-          labelText="Full Name"
-          placeholder="Jane Doe"
-          value={profileName}
-          onChange={(e) => setProfileName(e.target.value)}
-          style={{ marginBottom: '1rem' }}
-        />
-        <TextInput
-          id="profile-address"
-          labelText="Address"
-          placeholder="123 Main St, City, Country"
-          value={profileAddress}
-          onChange={(e) => setProfileAddress(e.target.value)}
-          style={{ marginBottom: '1.5rem' }}
-        />
-        <Button onClick={handleSaveProfile}>Save Profile</Button>
-      </div>
-
-      {/* Change Password Section */}
-      <div style={{ backgroundColor: '#fff', padding: '2rem', borderRadius: '8px', maxWidth: '600px', marginBottom: '2rem' }}>
-        <h3>Change Password</h3>
-        <p style={{ marginTop: '1rem', color: '#525252', marginBottom: '1.5rem' }}>
-          A confirmation link will be sent to the server console. Your password will only change after you click it.
-        </p>
-        <form onSubmit={handleChangePassword}>
-          <PasswordInput
-            id="current-password"
-            labelText="Current Password"
-            placeholder="Enter current password"
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            required
-            style={{ marginBottom: '1rem' }}
-          />
-          <PasswordInput
-            id="new-password"
-            labelText="New Password"
-            placeholder="Enter new password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            required
-            helperText="Must be at least 8 chars, 1 uppercase, 1 special char"
-            style={{ marginBottom: '1rem' }}
-          />
-          <PasswordInput
-            id="confirm-new-password"
-            labelText="Confirm New Password"
-            placeholder="Re-enter new password"
-            value={confirmNewPassword}
-            onChange={(e) => setConfirmNewPassword(e.target.value)}
-            required
-            style={{ marginBottom: '1.5rem' }}
-          />
-          <Button type="submit">Request Password Change</Button>
-        </form>
-      </div>
-
-      <div style={{ backgroundColor: '#fff', padding: '2rem', borderRadius: '8px', maxWidth: '600px', marginBottom: '2rem' }}>
-        <h3>Security Options</h3>
-        <p style={{ marginTop: '1rem', color: '#525252' }}>
-          Enable Multi-Factor Authentication (MFA) via Google Authenticator or Authy to secure your account.
-        </p>
-        
-        {!mfaEnabled && !mfaUri && (
-          <Button kind="secondary" onClick={handleSetupMfa} style={{ marginTop: '1.5rem' }}>
-            Enable TOTP MFA
-          </Button>
-        )}
-
-        {mfaEnabled && (
-          <div style={{ marginTop: '1.5rem' }}>
-            <InlineNotification kind="info" title="MFA Enabled" subtitle="Your account is protected by 2-step verification." hideCloseButton />
-            <Button kind="danger" onClick={() => setShowDisableMfaModal(true)} style={{ marginTop: '1rem' }}>
-              Disable TOTP MFA
+      <div className="settings-grid">
+        {!email_verified && (
+          <div className="settings-card" style={{ backgroundColor: '#fff', padding: '2rem', borderRadius: '8px', maxWidth: '600px', marginBottom: '2rem', borderLeft: '4px solid #f1c21b' }}>
+            <h3>Email Verification</h3>
+            <p style={{ marginTop: '1rem', color: '#525252' }}>
+              Your email address is currently unverified. Some features may be restricted.
+              Please verify your email address to fully secure your account.
+            </p>
+            <Button kind="tertiary" onClick={handleResendVerification} style={{ marginTop: '1.5rem' }}>
+              Resend Verification Email
             </Button>
           </div>
         )}
 
-        {mfaUri && (
-          <div style={{ marginTop: '2rem', padding: '1rem', backgroundColor: '#f4f7fb', borderRadius: '4px' }}>
-            <h4>Scan this QR Code</h4>
-            <p style={{ fontSize: '0.9rem', marginBottom: '1rem' }}>Open Google Authenticator and scan the code below:</p>
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem', backgroundColor: '#fff', padding: '1rem' }}>
-              <QRCodeSVG value={mfaUri} size={200} />
-            </div>
-            <p style={{ fontSize: '0.9rem', fontFamily: 'monospace', textAlign: 'center', marginBottom: '1rem' }}>Secret: {mfaSecret}</p>
-            
-            <TextInput
-              id="mfa-verify-code"
-              labelText="Verification Code"
-              placeholder="123456"
-              value={mfaCode}
-              onChange={(e) => setMfaCode(e.target.value)}
+        <div className="settings-card" style={{ backgroundColor: '#fff', padding: '2rem', borderRadius: '8px', maxWidth: '600px', marginBottom: '2rem' }}>
+          <h3>Personal Information</h3>
+          <p style={{ marginTop: '1rem', color: '#525252', marginBottom: '1.5rem' }}>
+            Update your basic profile information.
+          </p>
+
+          <TextInput
+            id="profile-name"
+            labelText="Full Name"
+            placeholder="John Doe"
+            value={profileName}
+            onChange={(e) => setProfileName(e.target.value)}
+            style={{ marginBottom: '1rem' }}
+          />
+          <TextInput
+            id="profile-address"
+            labelText="Address"
+            placeholder="123 Main St, City, Country"
+            value={profileAddress}
+            onChange={(e) => setProfileAddress(e.target.value)}
+            style={{ marginBottom: '1.5rem' }}
+          />
+          <Button onClick={handleSaveProfile}>Save Profile</Button>
+        </div>
+
+        {/* Change Password Section */}
+        <div className="settings-card" style={{ backgroundColor: '#fff', padding: '2rem', borderRadius: '8px', maxWidth: '600px', marginBottom: '2rem' }}>
+          <h3>Change Password</h3>
+          <p style={{ marginTop: '1rem', color: '#525252', marginBottom: '1.5rem' }}>
+            A confirmation link will be sent to your valid email address.
+          </p>
+          <form onSubmit={handleChangePassword}>
+            <PasswordInput
+              id="current-password"
+              labelText="Current Password"
+              placeholder="Enter current password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              required
               style={{ marginBottom: '1rem' }}
             />
-            <Button onClick={handleVerifyMfa}>Verify and Enable</Button>
-            <Button kind="ghost" onClick={() => setMfaUri('')} style={{ marginLeft: '1rem' }}>Cancel</Button>
-          </div>
-        )}
-      </div>
+            <PasswordInput
+              id="new-password"
+              labelText="New Password"
+              placeholder="Enter new password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+              helperText="Must be at least 8 chars, 1 uppercase, 1 special char"
+              style={{ marginBottom: '1rem' }}
+            />
+            <PasswordInput
+              id="confirm-new-password"
+              labelText="Confirm New Password"
+              placeholder="Re-enter new password"
+              value={confirmNewPassword}
+              onChange={(e) => setConfirmNewPassword(e.target.value)}
+              required
+              style={{ marginBottom: '1.5rem' }}
+            />
+            <Button type="submit">Request Password Change</Button>
+          </form>
+        </div>
 
-      <div style={{ backgroundColor: '#fff', padding: '2rem', borderRadius: '8px', maxWidth: '600px', borderLeft: '4px solid #da1e28' }}>
-        <h3 style={{ color: '#da1e28' }}>Danger Zone</h3>
-        <p style={{ marginTop: '1rem', color: '#525252' }}>
-          Deactivate your demo account. Historical records are retained. The financial owner cannot be deleted from the application.
-        </p>
-        <Button kind="danger" disabled={is_owner} onClick={() => setShowDeleteModal(true)} style={{ marginTop: '1.5rem' }}>
-          Delete Account Permanently
-        </Button>
+        {import.meta.env.MODE !== 'legacy' && is_owner && <ReportingCurrency />}
+
+        <div className="settings-card" style={{ backgroundColor: '#fff', padding: '2rem', borderRadius: '8px', maxWidth: '600px', marginBottom: '2rem' }}>
+          <h3>Security Options</h3>
+          <p style={{ marginTop: '1rem', color: '#525252' }}>
+            Enable Multi-Factor Authentication (MFA) via Google Authenticator or Authy to secure your account.
+          </p>
+
+          {!mfaEnabled && !mfaUri && (
+            <Button kind="secondary" onClick={handleSetupMfa} style={{ marginTop: '1.5rem' }}>
+              Enable TOTP MFA
+            </Button>
+          )}
+
+          {mfaEnabled && (
+            <div style={{ marginTop: '1.5rem' }}>
+              <InlineNotification kind="info" title="MFA Enabled" subtitle="Your account is protected by 2-step verification." hideCloseButton />
+              <Button kind="danger" onClick={() => setShowDisableMfaModal(true)} style={{ marginTop: '1rem' }}>
+                Disable TOTP MFA
+              </Button>
+            </div>
+          )}
+
+          {mfaUri && (
+            <div style={{ marginTop: '2rem', padding: '1rem', backgroundColor: '#f4f7fb', borderRadius: '4px' }}>
+              <h4>Scan this QR Code</h4>
+              <p style={{ fontSize: '0.9rem', marginBottom: '1rem' }}>Open Google Authenticator and scan the code below:</p>
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem', backgroundColor: '#fff', padding: '1rem' }}>
+                <QRCodeSVG value={mfaUri} size={200} />
+              </div>
+              <p style={{ fontSize: '0.9rem', fontFamily: 'monospace', textAlign: 'center', marginBottom: '1rem' }}>Secret: {mfaSecret}</p>
+
+              <TextInput
+                id="mfa-verify-code"
+                labelText="Verification Code"
+                placeholder="123456"
+                value={mfaCode}
+                onChange={(e) => setMfaCode(e.target.value)}
+                style={{ marginBottom: '1rem' }}
+              />
+              <Button onClick={handleVerifyMfa}>Verify and Enable</Button>
+              <Button kind="ghost" onClick={() => setMfaUri('')} style={{ marginLeft: '1rem' }}>Cancel</Button>
+            </div>
+          )}
+        </div>
+
+        <div className="settings-card settings-danger" style={{ backgroundColor: '#fff', padding: '2rem', borderRadius: '8px', maxWidth: '600px', borderLeft: '4px solid #da1e28' }}>
+          <h3 style={{ color: '#da1e28' }}>Danger Zone</h3>
+          <p style={{ marginTop: '1rem', color: '#525252' }}>
+            Permanently delete user account.
+          </p>
+          <Button kind="danger" disabled={is_owner} onClick={() => setShowDeleteModal(true)} style={{ marginTop: '1.5rem' }}>
+            Delete Account Permanently
+          </Button>
+        </div>
+
       </div>
 
       <Modal

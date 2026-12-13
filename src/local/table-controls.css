@@ -1,0 +1,7 @@
+/* Bankara table toolbar: search left, rows per page right, page navigation below. */
+.bankara-table-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin:.75rem 0 1rem;flex-wrap:wrap;width:100%;min-width:0}
+.bankara-table-search{width:min(100%,25rem);min-width:0}
+.bankara-table-size{margin-left:auto;flex:0 0 8rem}
+.bankara-table-size .cds--select,.bankara-table-size .cds--form-item,.bankara-table-size .cds--select-input__wrapper,.bankara-table-size .cds--select-input{width:100%}
+.register-pagination .register-record-count{font-size:.875rem;color:#525252;align-self:center}
+@media(max-width:600px){.bankara-table-search{width:100%}.bankara-table-size{margin-left:auto}.register-pagination{align-items:center}}

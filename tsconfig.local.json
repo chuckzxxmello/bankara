@@ -2,6 +2,13 @@
   "extends": "./tsconfig.json",
   "include": [
     "src/local",
-    "src/vite-env.d.ts"
+    "src/vite-env.d.ts",
+    "src/pages/FinancialDashboard.tsx",
+    "src/pages/FinancialCharts.tsx",
+    "src/pages/CurrencyConverter.tsx",
+    "src/pages/SpreadsheetSync.tsx",
+    "src/pages/ReportingCurrency.tsx",
+    "src/local/reporting.ts",
+    "src/local/pagination.tsx"
   ]
 }

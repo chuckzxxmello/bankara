@@ -10,7 +10,7 @@ import {
   SideNavLink,
   HeaderMenuButton
 } from '@carbon/react';
-import { Dashboard, ChartLineData, Settings } from '@carbon/icons-react';
+import { Dashboard, Settings, Document, DataTable, Renew } from '@carbon/icons-react';
 import { useAuth } from '../../context/AuthContext';
 import './DashboardLayout.css';
 
@@ -36,14 +36,14 @@ export function DashboardLayout() {
           isActive={isSideNavExpanded}
         />
         <HeaderName prefix="Bankara" onClick={() => navigate('/dashboard')}>
-          Wallet
+          {import.meta.env.MODE === 'legacy' ? 'Wallet' : 'Financial Systems'}
         </HeaderName>
         <HeaderGlobalBar>
           <Button kind="danger--ghost" size="sm" onClick={handleLogout}>
             Log Out
           </Button>
         </HeaderGlobalBar>
-        
+
         <SideNav
           aria-label="Side navigation"
           expanded={isSideNavExpanded}
@@ -58,19 +58,26 @@ export function DashboardLayout() {
             >
               Dashboard
             </SideNavLink>
-            <SideNavLink
-              renderIcon={ChartLineData}
+            {(import.meta.env.MODE === 'legacy' || is_owner) && <SideNavLink
+              renderIcon={Document}
               isActive={location.pathname === '/transactions'}
               onClick={() => navigate('/transactions')}
             >
-              Transactions
-            </SideNavLink>
+              {import.meta.env.MODE === 'legacy' ? 'Transactions' : 'Journal'}
+            </SideNavLink>}
             {import.meta.env.MODE !== 'legacy' && is_owner && <SideNavLink
-              renderIcon={ChartLineData}
+              renderIcon={DataTable}
               isActive={location.pathname === '/financial'}
               onClick={() => navigate('/financial')}
             >
-              Financial Records
+              Accounts
+            </SideNavLink>}
+            {import.meta.env.MODE !== 'legacy' && is_owner && <SideNavLink
+              renderIcon={Renew}
+              isActive={location.pathname === '/spreadsheets'}
+              onClick={() => navigate('/spreadsheets')}
+            >
+              Sync
             </SideNavLink>}
             <SideNavLink
               renderIcon={Settings}

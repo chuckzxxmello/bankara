@@ -49,3 +49,24 @@
   display: flex;
   justify-content: center;
 }
+
+/* bankara-final-ui-spacing-v1: begin */
+/* Square, unaccented authentication card. Preserve the actual Bankara logo. */
+.welcome-container .welcome-card {
+  border-radius: 0 !important;
+  border-top: 0 !important;
+}
+/* Carbon form styles may override the original single-class margin. */
+.welcome-card form button[type="submit"].submit-button {
+  margin-top: 1.5rem !important;
+}
+/* Keep the card usable on small screens and when validation messages appear. */
+.welcome-container {
+  height: auto;
+  min-height: 100vh;
+  padding: 1.5rem;
+}
+@media (max-width: 480px) {
+  .welcome-container .welcome-card { padding: 1.5rem; }
+}
+/* bankara-final-ui-spacing-v1: end */

@@ -49,3 +49,94 @@ __v0_jsx-dev-runtime.ts
 *.sqlite-journal
 *.db-wal
 *.db-shm
+
+# Local spreadsheet snapshots and service-account secrets
+bankara-edit.xlsx
+pre-v3-*.sqlite
+*service-account*.json
+
+# Local development
+/.vscode/
+.vs/
+/bankara-local-update.cjs
+
+# Private financial data
+/nodejs/data/
+/backups/
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.xlsx
+*.xls
+*.xlsm
+
+# Credentials
+.env
+.env.*
+!.env.example
+*service-account*.json
+*credentials*.json
+*.pem
+*.key
+
+# Generated files
+node_modules/
+dist/
+coverage/
+*.log
+
+# Private credentials
+.env
+.env.*
+!.env.example
+*service-account*.json
+*credentials*.json
+*.pem
+*.key
+
+# Generated files
+node_modules/
+dist/
+coverage/
+*.log
+
+# Local development
+/.vscode/
+/bankara-local-update.cjs
+
+# Private financial data
+/nodejs/data/
+/backups/
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.xlsx
+*.xls
+*.xlsm
+
+# Private credentials
+.env
+.env.*
+!.env.example
+*service-account*.json
+*credentials*.json
+*.pem
+*.key
+
+# Generated files
+node_modules/
+dist/
+coverage/
+*.log
