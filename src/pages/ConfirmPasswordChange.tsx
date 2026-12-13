@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react';
+import { apiFetch } from '../apiFetch';
+import { useEffect, useState, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { InlineNotification, Button } from '@carbon/react';
 import { useAuth } from '../context/AuthContext';
 
 export function ConfirmPasswordChange() {
   const [searchParams] = useSearchParams();
+  const attempted = useRef<string | null>(null);
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [errorMsg, setErrorMsg] = useState('');
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, refreshProfile } = useAuth();
 
   useEffect(() => {
     const token = searchParams.get('token');
@@ -18,9 +20,11 @@ export function ConfirmPasswordChange() {
       return;
     }
 
+    if (attempted.current === token) return;
+    attempted.current = token;
     const confirm = async () => {
       try {
-        const res = await fetch('/api/auth/confirm-password-change', {
+        const res = await apiFetch('/api/auth/confirm-password-change', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ token })
@@ -28,6 +32,7 @@ export function ConfirmPasswordChange() {
 
         if (res.ok) {
           setStatus('success');
+          if (import.meta.env.MODE !== 'legacy') await refreshProfile();
         } else {
           const text = await res.text();
           setStatus('error');

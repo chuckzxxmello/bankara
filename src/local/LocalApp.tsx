@@ -96,7 +96,7 @@ function Workstation(){
   const journal=useQuery({queryKey:['journal'],queryFn:()=>request<Entry[]>('journal')});
   const summary=useQuery({queryKey:['summary'],queryFn:()=>request<Summary[]>('summary')});
   return <div className="local-shell">
-    <header className="local-header"><img src="/bankara_logo.png" alt="" width="32" height="32"/><strong>BANKARA</strong><span>Personal financial workstation</span></header>
+    <header className="local-header"><strong>Financial Records</strong><span>Personal financial workstation</span></header>
     <nav className="local-nav" aria-label="Financial registers">
       {(['overview','accounts','journal'] as const).map(key=><Button key={key} kind={page===key?'primary':'ghost'} onClick={()=>setPage(key)} aria-current={page===key?'page':undefined}>{key==='overview'?'Overview':key==='accounts'?'Accounts':'Journal'}</Button>)}
     </nav>

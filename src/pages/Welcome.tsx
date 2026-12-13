@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Form, TextInput, PasswordInput, Button, InlineNotification } from '@carbon/react';
@@ -35,7 +36,7 @@ export function Welcome() {
     setError('');
 
     try {
-      const response = await fetch('/api/auth/mfa-login', {
+      const response = await apiFetch('/api/auth/mfa-login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mfa_token: mfaToken, code: mfaCode }),
@@ -44,7 +45,7 @@ export function Welcome() {
 
       if (response.ok) {
         const data = await response.json();
-        login(data.email, data.email_verified !== false);
+        login(data.email, data.email_verified !== false, data.is_owner === true);
         navigate('/dashboard');
       } else {
         const text = await response.text();
@@ -66,7 +67,7 @@ export function Welcome() {
     }
 
     try {
-      const response = await fetch('/api/auth/forgot-password', {
+      const response = await apiFetch('/api/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email })
@@ -102,7 +103,7 @@ export function Welcome() {
     const endpoint = isLogin ? '/api/auth/login' : '/api/auth/register';
 
     try {
-      const response = await fetch(endpoint, {
+      const response = await apiFetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -115,7 +116,7 @@ export function Welcome() {
           setMfaToken(data.mfa_token);
           setIsMfaStep(true);
         } else if (data.status === 'success' && data.email) {
-          login(data.email, data.email_verified !== false);
+          login(data.email, data.email_verified !== false, data.is_owner === true);
           navigate('/dashboard');
         } else if (data.user_id) {
           // Registration successful

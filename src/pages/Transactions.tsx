@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useState, useEffect } from 'react';
 import { DataTable, TableContainer, Table, TableHead, TableRow, TableHeader, TableBody, TableCell } from '@carbon/react';
 
@@ -16,7 +17,7 @@ export function Transactions() {
   useEffect(() => {
     const fetchTransactions = async () => {
       try {
-        const res = await fetch('/api/transactions', {
+        const res = await apiFetch('/api/transactions', {
           credentials: 'same-origin'
         });
         if (res.ok) {
@@ -39,7 +40,7 @@ export function Transactions() {
 
   return (
     <div>
-      <h2 style={{ marginBottom: '2rem', color: '#161616' }}>Transaction History</h2>
+      <h2 style={{ marginBottom: '2rem', color: '#161616' }}>Demo Wallet Transaction History</h2>
       <div className="history-card" style={{ backgroundColor: '#fff', padding: '2rem', borderRadius: '8px' }}>
         <DataTable rows={transactions} headers={headers}>
           {({ rows, headers, getHeaderProps, getRowProps, getTableProps }) => (
@@ -60,7 +61,7 @@ export function Transactions() {
                       {row.cells.map((cell) => (
                         <TableCell key={cell.id}>
                           {cell.info.header === 'amount' 
-                            ? `$${parseFloat(cell.value).toFixed(2)}` 
+                            ? `${cell.value}` 
                             : cell.info.header === 'created_at' 
                               ? new Date(cell.value).toLocaleString() 
                               : cell.value}

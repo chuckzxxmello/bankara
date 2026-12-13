@@ -1,14 +1,16 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { apiFetch } from '../apiFetch';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 interface AuthState {
   isAuthenticated: boolean;
   email: string | null;
   email_verified: boolean;
+  is_owner: boolean;
   isLoading: boolean;
 }
 
 interface AuthContextType extends AuthState {
-  login: (email: string, email_verified?: boolean) => void;
+  login: (email: string, email_verified?: boolean, is_owner?: boolean) => void;
   logout: () => void;
   verifyEmail: () => void;
   refreshProfile: () => Promise<void>;
@@ -21,12 +23,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isAuthenticated: false,
     email: null,
     email_verified: true,
+    is_owner: false,
     isLoading: true,
   });
 
   const refreshProfile = async () => {
     try {
-      const res = await fetch('/api/auth/profile', {
+      const res = await apiFetch('/api/auth/profile', {
         credentials: 'same-origin'
       });
       if (res.ok) {
@@ -35,6 +38,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           isAuthenticated: true,
           email: data.email,
           email_verified: data.email_verified,
+          is_owner: data.is_owner === true,
           isLoading: false,
         });
         return;
@@ -42,25 +46,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (e) {
       console.error("Failed to fetch profile", e);
     }
-    setAuthState(prev => ({ ...prev, isAuthenticated: false, isLoading: false }));
+    setAuthState(prev => ({ ...prev, isAuthenticated: false, is_owner: false, isLoading: false }));
   };
 
   useEffect(() => {
     refreshProfile();
   }, []);
 
-  const login = (email: string, email_verified: boolean = true) => {
+  const login = (email: string, email_verified: boolean = true, is_owner: boolean = false) => {
     setAuthState({
       isAuthenticated: true,
       email,
       email_verified,
+      is_owner,
       isLoading: false,
     });
   };
 
   const logout = async () => {
     try {
-      await fetch('/api/auth/logout', {
+      await apiFetch('/api/auth/logout', {
         method: 'POST',
         credentials: 'same-origin'
       });
@@ -71,13 +76,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isAuthenticated: false,
       email: null,
       email_verified: false,
+      is_owner: false,
       isLoading: false,
     });
   };
 
-  const verifyEmail = () => {
+  const verifyEmail = useCallback(() => {
     setAuthState(prev => ({ ...prev, email_verified: true }));
-  };
+  }, []);
 
   return (
     <AuthContext.Provider value={{ ...authState, login, logout, verifyEmail, refreshProfile }}>

@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useState, useEffect } from 'react';
 import { Button, TextInput, PasswordInput, InlineNotification, Modal } from '@carbon/react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -17,7 +18,7 @@ export function Settings() {
   const [showDisableMfaModal, setShowDisableMfaModal] = useState(false);
   const [disableMfaPassword, setDisableMfaPassword] = useState('');
   const navigate = useNavigate();
-  const { email, email_verified, verifyEmail, logout } = useAuth();
+  const { email, email_verified, verifyEmail, logout, is_owner } = useAuth();
 
   // Change Password state
   const [currentPassword, setCurrentPassword] = useState('');
@@ -39,7 +40,7 @@ export function Settings() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await fetch('/api/auth/profile', {
+        const res = await apiFetch('/api/auth/profile', {
           credentials: 'same-origin'
         });
         if (res.ok) {
@@ -60,7 +61,7 @@ export function Settings() {
     setError('');
     setSuccess('');
     try {
-      const res = await fetch('/api/auth/resend-verification', {
+      const res = await apiFetch('/api/auth/resend-verification', {
         method: 'POST',
         credentials: 'same-origin'
       });
@@ -79,7 +80,7 @@ export function Settings() {
     setError('');
     setSuccess('');
     try {
-      const res = await fetch('/api/mfa/setup', {
+      const res = await apiFetch('/api/mfa/setup', {
         method: 'POST',
         credentials: 'same-origin'
       });
@@ -99,7 +100,7 @@ export function Settings() {
   const handleVerifyMfa = async () => {
     setError('');
     try {
-      const res = await fetch('/api/mfa/verify', {
+      const res = await apiFetch('/api/mfa/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: mfaCode }),
@@ -129,7 +130,7 @@ export function Settings() {
     setError('');
     setSuccess('');
     try {
-      const res = await fetch('/api/mfa/disable', {
+      const res = await apiFetch('/api/mfa/disable', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: disableMfaPassword }),
@@ -156,7 +157,7 @@ export function Settings() {
       return;
     }
     try {
-      const res = await fetch('/api/auth/delete-account', {
+      const res = await apiFetch('/api/auth/delete-account', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: deleteAccountPassword }),
@@ -209,7 +210,7 @@ export function Settings() {
     }
 
     try {
-      const res = await fetch('/api/auth/request-password-change', {
+      const res = await apiFetch('/api/auth/request-password-change', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
@@ -361,9 +362,9 @@ export function Settings() {
       <div style={{ backgroundColor: '#fff', padding: '2rem', borderRadius: '8px', maxWidth: '600px', borderLeft: '4px solid #da1e28' }}>
         <h3 style={{ color: '#da1e28' }}>Danger Zone</h3>
         <p style={{ marginTop: '1rem', color: '#525252' }}>
-          Permanently delete your account and wipe all your transactions from the ledger. This action cannot be undone.
+          Deactivate your demo account. Historical records are retained. The financial owner cannot be deleted from the application.
         </p>
-        <Button kind="danger" onClick={() => setShowDeleteModal(true)} style={{ marginTop: '1.5rem' }}>
+        <Button kind="danger" disabled={is_owner} onClick={() => setShowDeleteModal(true)} style={{ marginTop: '1.5rem' }}>
           Delete Account Permanently
         </Button>
       </div>
@@ -378,7 +379,7 @@ export function Settings() {
         onRequestClose={() => setShowDeleteModal(false)}
       >
         <p style={{ marginBottom: '1rem' }}>
-          Are you sure you want to delete your account? This action cannot be undone. All your data and balances will be lost.
+          Are you sure you want to deactivate your account? Historical records will be retained.
           Please enter your password to confirm.
         </p>
         <PasswordInput

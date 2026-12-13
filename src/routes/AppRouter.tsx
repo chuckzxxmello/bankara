@@ -1,3 +1,4 @@
+import { LocalApp } from '../local/LocalApp';
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
@@ -19,6 +20,11 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   }
   
   return isAuthenticated ? <>{children}</> : <Navigate to="/login" />;
+}
+
+function FinancialRoute() {
+  const { is_owner } = useAuth();
+  return import.meta.env.MODE !== 'legacy' && is_owner ? <LocalApp /> : <Navigate to="/dashboard" replace />;
 }
 
 function LayoutWrapper() {
@@ -58,6 +64,7 @@ export function AppRouter() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/transactions" element={<Transactions />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/financial" element={<FinancialRoute />} />
           </Route>
         </Routes>
       </BrowserRouter>

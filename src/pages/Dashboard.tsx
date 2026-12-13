@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 import { useState, useEffect } from 'react';
 import { Tile, Button, Form, TextInput, InlineNotification, Stack } from '@carbon/react';
 import { useAuth } from '../context/AuthContext';
@@ -14,7 +15,7 @@ export function Dashboard() {
 
   const fetchLedger = async () => {
     try {
-      const balRes = await fetch('/api/balance', {
+      const balRes = await apiFetch('/api/balance', {
         credentials: 'same-origin'
       });
       if (balRes.ok) {
@@ -36,7 +37,7 @@ export function Dashboard() {
     setSuccess('');
 
     try {
-      const res = await fetch('/api/transfer', {
+      const res = await apiFetch('/api/transfer', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -47,7 +48,7 @@ export function Dashboard() {
       
       if (res.ok) {
         const data = await res.json();
-        setSuccess(`Successfully sent $${sendAmount} to ${sendEmail}!`);
+        setSuccess(`Recorded simulated transfer of $${sendAmount} to ${sendEmail}!`);
         setSendEmail('');
         setSendAmount('');
         fetchLedger();
@@ -67,7 +68,7 @@ export function Dashboard() {
 
   const requestDemoFunds = async () => {
     try {
-      const res = await fetch('/api/demo-funds', {
+      const res = await apiFetch('/api/demo-funds', {
         method: 'POST',
         credentials: 'same-origin'
       });
@@ -83,10 +84,10 @@ export function Dashboard() {
   return (
     <div className="dashboard-page">
       <h2 className="welcome-header">Welcome, {email}</h2>
-      <p className="overview-subtitle">Here's your account overview</p>
+      <p className="overview-subtitle">This is the simulated wallet. It does not affect your personal financial records.</p>
       
       <Tile style={{ marginBottom: '2rem', backgroundColor: '#0062ff', color: 'white' }}>
-        <p style={{ fontSize: '1rem', opacity: 0.9 }}>Current Balance</p>
+        <p style={{ fontSize: '1rem', opacity: 0.9 }}>Demo Wallet Balance (USD)</p>
         <h1 style={{ fontSize: '4rem', fontWeight: 600, margin: '1rem 0' }}>${balance}</h1>
         <Button kind="secondary" onClick={requestDemoFunds} style={{ marginTop: '1rem' }}>
           Get $100 Demo Funds
@@ -95,7 +96,7 @@ export function Dashboard() {
 
       <div className="dashboard-grid">
         <Tile>
-          <h3 style={{ marginBottom: '1.5rem', fontWeight: 600 }}>Quick Send</h3>
+          <h3 style={{ marginBottom: '1.5rem', fontWeight: 600 }}>Quick Send (Simulation)</h3>
           {error && <InlineNotification kind="error" title="Error" subtitle={error} onClose={() => setError('')} />}
           {success && <InlineNotification kind="success" title="Success" subtitle={success} onClose={() => setSuccess('')} />}
           <Form onSubmit={handleSend}>
@@ -119,7 +120,7 @@ export function Dashboard() {
                 onChange={(e) => setSendAmount(e.target.value)}
                 required
               />
-              <Button type="submit">Send Money</Button>
+              <Button type="submit">Send Demo Money</Button>
             </Stack>
           </Form>
         </Tile>

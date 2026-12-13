@@ -1,3 +1,4 @@
+import { apiFetch } from '../apiFetch';
 export const currencies = ['PHP','USD','EUR','JPY'] as const;
 export type Currency = typeof currencies[number];
 export type AccountKind = 'bank'|'digital_bank'|'wallet'|'cash'|'savings'|'investment'|'other';
@@ -7,7 +8,7 @@ export type Entry = { id:string; kind:EntryKind; currency:Currency; amountMinor:
 export type Summary = { currency:Currency; balanceMinor:string; incomeMinor:string; expenseMinor:string; netFlowMinor:string };
 
 export async function request<T>(path: string, body?: object): Promise<T> {
-  const res = await fetch('/api/' + path, {
+  const res = await apiFetch('/api/' + path, {
     method: body ? 'POST' : 'GET',
     headers: { 'x-bankara-local':'1', ...(body ? {'Content-Type':'application/json'} : {}) },
     body: body ? JSON.stringify(body) : undefined,

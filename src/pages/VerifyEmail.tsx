@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { apiFetch } from '../apiFetch';
+import { useEffect, useState, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { InlineNotification, Button } from '@carbon/react';
 
 export function VerifyEmail() {
   const [searchParams] = useSearchParams();
+  const attempted = useRef<string | null>(null);
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [errorMsg, setErrorMsg] = useState('');
   const navigate = useNavigate();
@@ -16,9 +18,11 @@ export function VerifyEmail() {
       return;
     }
 
+    if (attempted.current === token) return;
+    attempted.current = token;
     const verify = async () => {
       try {
-        const res = await fetch('/api/auth/verify-email', {
+        const res = await apiFetch('/api/auth/verify-email', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ token })

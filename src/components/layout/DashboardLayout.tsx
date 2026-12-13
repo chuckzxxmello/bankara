@@ -19,7 +19,7 @@ export function DashboardLayout() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const { logout } = useAuth();
+  const { logout, is_owner } = useAuth();
 
   const handleLogout = () => {
     logout();
@@ -65,6 +65,13 @@ export function DashboardLayout() {
             >
               Transactions
             </SideNavLink>
+            {import.meta.env.MODE !== 'legacy' && is_owner && <SideNavLink
+              renderIcon={ChartLineData}
+              isActive={location.pathname === '/financial'}
+              onClick={() => navigate('/financial')}
+            >
+              Financial Records
+            </SideNavLink>}
             <SideNavLink
               renderIcon={Settings}
               isActive={location.pathname === '/settings'}
