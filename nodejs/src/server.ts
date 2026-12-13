@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { ZodError } from 'zod';
 import { accountInput, entryInput } from './validation.js';
 import { ledger, LedgerError } from './ledger.js';
+import { identity, IdentityError } from './identity.js';
+import { demoWallet } from './demo-wallet.js';
 import type { Store } from './db.js';
 
 export function makeServer(store: Store, serveUi = false) {
@@ -24,19 +26,23 @@ export function makeServer(store: Store, serveUi = false) {
     }
   });
   app.setErrorHandler((error, _req, reply) => {
+    if (error instanceof IdentityError) return reply.code(error.status).send({ error:error.message });
     if (error instanceof ZodError || error instanceof LedgerError) return reply.code(400).send({ error: error.message });
     if (error instanceof Error && 'statusCode' in error && typeof error.statusCode === 'number' && error.statusCode >= 400 && error.statusCode < 500) return reply.code(error.statusCode).send({ error: 'Invalid request' });
     return reply.code(500).send({ error: 'Financial operation failed; no success was recorded' });
   });
+  const auth=identity(app,store);
+  demoWallet(app,store,auth);
   app.get('/api/health', () => ({ status: 'ok', backend: 'nodejs' }));
-  app.get('/api/accounts', () => service.listAccounts());
-  app.post('/api/accounts', (req, reply) => reply.code(201).send(service.createAccount(accountInput.parse(req.body))));
-  app.get('/api/journal', () => service.listEntries());
-  app.post('/api/journal', (req, reply) => reply.code(201).send(service.createEntry(entryInput.parse(req.body))));
-  app.get('/api/summary', () => service.summary());
+  app.get('/api/accounts', req => { auth.requireUser(req,true); return service.listAccounts(); });
+  app.post('/api/accounts', (req, reply) => { auth.requireUser(req,true); return reply.code(201).send(service.createAccount(accountInput.parse(req.body))); });
+  app.get('/api/journal', req => { auth.requireUser(req,true); return service.listEntries(); });
+  app.post('/api/journal', (req, reply) => { auth.requireUser(req,true); return reply.code(201).send(service.createEntry(entryInput.parse(req.body))); });
+  app.get('/api/summary', req => { auth.requireUser(req,true); return service.summary(); });
   const dist = fileURLToPath(new URL('../../dist', import.meta.url));
   if (serveUi && existsSync(dist)) {
     app.register(fastifyStatic, { root: dist, index: 'index.html' });
+    for (const path of ['/login','/dashboard','/transactions','/settings','/verify-email','/reset-password','/confirm-password-change','/financial']) app.get(path, (_req, reply) => reply.sendFile('index.html'));
   }
   app.addHook('onClose', async () => { store.sqlite.close(); });
   return app;

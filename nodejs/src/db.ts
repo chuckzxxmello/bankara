@@ -16,10 +16,14 @@ export function openDb(path = databasePath) {
     sqlite.pragma('journal_mode = WAL');
     sqlite.transaction(() => {
       const version = Number(sqlite.pragma('user_version', { simple: true }));
-      if (version > 1) throw new Error('Database was created by a newer Bankara version');
+      if (version > 2) throw new Error('Database was created by a newer Bankara version');
       if (version === 0) {
         sqlite.exec(readFileSync(new URL('../migrations/001_foundation.sql', import.meta.url), 'utf8'));
         sqlite.pragma('user_version = 1');
+      }
+      if (version < 2) {
+        sqlite.exec(readFileSync(new URL('../migrations/002_identity_wallet.sql', import.meta.url), 'utf8'));
+        sqlite.pragma('user_version = 2');
       }
     }).immediate();
     return { sqlite, db: drizzle(sqlite, { schema }) };
