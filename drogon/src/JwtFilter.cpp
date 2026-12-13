@@ -6,7 +6,7 @@ static std::string getJwtSecret() {
     if (env && strlen(env) > 0) {
         return std::string(env);
     }
-    throw std::runtime_error("FATAL: JWT_SECRET environment variable is not set!");
+    throw std::runtime_error("JWT environment variable is not set!");
 }
 
 void JwtFilter::doFilter(const HttpRequestPtr &req,

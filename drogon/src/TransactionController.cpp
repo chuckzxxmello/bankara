@@ -1,7 +1,10 @@
 #include "TransactionController.h"
 #include <drogon/drogon.h>
 
-void TransactionController::getBalance(const HttpRequestPtr& req, std::function<void(const HttpResponsePtr&)>&& callback) const {
+void TransactionController::getBalance(
+                                    const HttpRequestPtr& req,
+                                    std::function<void(const HttpResponsePtr&)>&& callback)
+                                    const {
     if (req->method() == Options) {
         auto resp = HttpResponse::newHttpResponse();
         resp->addHeader("Access-Control-Allow-Origin", "*");
@@ -139,9 +142,9 @@ void TransactionController::transfer(const HttpRequestPtr& req, std::function<vo
     }
 
     auto dbClient = drogon::app().getDbClient();
-    
+
     // Check balance and execute transfer in a transaction block
-    // Since Drogon Async doesn't support complex transactions easily in raw callbacks, 
+    // Since Drogon Async doesn't support complex transactions easily in raw callbacks,
     // we use a CTE or a PL/pgSQL block to ensure atomic execution.
     std::string sql = R"(
         WITH lock AS (
@@ -161,7 +164,7 @@ void TransactionController::transfer(const HttpRequestPtr& req, std::function<vo
             WHERE (SELECT balance FROM sender_balance) >= $3 AND EXISTS (SELECT id FROM receiver)
             RETURNING id
         )
-        SELECT 
+        SELECT
             (SELECT balance FROM sender_balance) as old_balance,
             (SELECT id FROM receiver) as recv_id,
             (SELECT id FROM inserted_tx) as tx_id,
@@ -178,7 +181,7 @@ void TransactionController::transfer(const HttpRequestPtr& req, std::function<vo
                 callback(resp);
                 return;
             }
-            
+
             if (result[0]["recv_id"].isNull()) {
                 auto resp = HttpResponse::newHttpResponse();
                 resp->setStatusCode(k400BadRequest);
@@ -200,7 +203,7 @@ void TransactionController::transfer(const HttpRequestPtr& req, std::function<vo
             Json::Value ret;
             ret["status"] = "success";
             ret["tx_id"] = result[0]["tx_id"].as<std::string>();
-            
+
             LOG_INFO << "Transaction executed: $" << amount << " sent to " << receiver_email << " from user_id: " << sender_id;
 
             auto resp = HttpResponse::newHttpJsonResponse(ret);
@@ -229,7 +232,7 @@ void TransactionController::demoFunds(const HttpRequestPtr& req, std::function<v
     }
 
     std::string receiver_id = req->getAttributes()->get<std::string>("user_id");
-    
+
     // Inject 100 Demo Funds (null sender)
     auto dbClient = drogon::app().getDbClient();
     dbClient->execSqlAsync(
@@ -238,7 +241,7 @@ void TransactionController::demoFunds(const HttpRequestPtr& req, std::function<v
             Json::Value ret;
             ret["status"] = "success";
             ret["tx_id"] = result[0]["id"].as<std::string>();
-            
+
             LOG_INFO << "Demo funds ($100) minted for user ID: " << receiver_id;
 
             auto resp = HttpResponse::newHttpJsonResponse(ret);
